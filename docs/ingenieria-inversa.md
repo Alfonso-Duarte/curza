@@ -62,9 +62,11 @@
 
 | Métrica | Sitio original | Mi versión |
 | --- | --- | --- |
-| Rendimiento | 27 | Pendiente (H1.3) |
-| Accesibilidad | 82 | Pendiente (H1.3) |
-| Buenas prácticas | 77 | Pendiente (H1.3) |
+| Rendimiento | 27 | 99 |
+| Accesibilidad | 82 | 96 |
+| Buenas prácticas | 77 | 100 |
+
+![Auditoría Lighthouse Curza](img/11-lighthouse-curza.png)
 
 ## 6. Hallazgos
 

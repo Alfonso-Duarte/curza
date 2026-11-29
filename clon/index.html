@@ -1,19 +1,186 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
-    </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Curza: Catálogo de rutas de aprendizaje con grafo de prerrequisitos.">
+  <title>Curza · Catálogo y Rutas de Aprendizaje</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú lateral">
+      <div>
+        <a class="sidebar-brand" href="index.html">
+          <svg class="brand-logo" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25" fill="#25332D" stroke="#60CC9F" stroke-width="1.8"/>
+  <path d="M9.5 20.5L14.5 15.5L18 18L22.5 11.5" stroke="#45FFB1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9.5" cy="20.5" r="2.4" fill="#60CC9F"/>
+  <circle cx="14.5" cy="15.5" r="2.4" fill="#45FFB1"/>
+  <circle cx="22.5" cy="11.5" r="2.6" fill="#45FFB1"/>
+</svg>
+<span class="brand-wordmark">Cur<span class="brand-accent">za</span></span>
+        </a>
+
+        <div class="nav-group-label">Explorar</div>
+        <nav class="side-nav" aria-label="Navegación principal">
+          <a class="side-link" href="index.html" aria-current="page">Catálogo</a>
+          <a class="side-link" href="ruta.html">Mis Rutas</a>
+          <a class="side-link" href="curso.html">Detalle de Curso</a>
+        </nav>
+
+        <div class="nav-group-label">Tu Grafo DAG</div>
+        <nav class="side-nav" aria-label="Accesos rápidos de estado">
+          <a class="side-link" href="index.html?estado=available">Disponibles ahora</a>
+          <a class="side-link" href="index.html?estado=completed">Completados</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-card">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700;">
+          <span>Progreso global</span>
+          <span id="side-progress-text">1 de 8 (13%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="side-progress-fill"></div>
+        </div>
+        <button class="btn btn-outline" type="button" id="reset-progress-btn"
+          style="width:100%; height:32px; font-size:0.76rem;">
+          Reiniciar avance
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <a class="mobile-brand" href="index.html" aria-label="Inicio Curza">
+          <svg class="brand-logo" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25" fill="#25332D" stroke="#60CC9F" stroke-width="1.8"/>
+  <path d="M9.5 20.5L14.5 15.5L18 18L22.5 11.5" stroke="#45FFB1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9.5" cy="20.5" r="2.4" fill="#60CC9F"/>
+  <circle cx="14.5" cy="15.5" r="2.4" fill="#45FFB1"/>
+  <circle cx="22.5" cy="11.5" r="2.6" fill="#45FFB1"/>
+</svg>
+<span class="brand-wordmark">Cur<span class="brand-accent">za</span></span>
+        </a>
+
+        <div class="topbar-search">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20L16.5 16.5"></path>
+          </svg>
+          <input class="search-input" id="global-search" type="search" aria-label="Buscar curso o profesor"
+            placeholder="¿Qué quieres aprender hoy?">
+        </div>
+
+        <div class="topbar-actions">
+          <span class="stat-chip"><span class="stat-dot" aria-hidden="true"></span><span id="top-stat-text">1/8
+              aprobados</span></span>
+          <button class="theme-btn" id="theme-toggle" type="button">Modo Claro</button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <section class="featured-banner" aria-labelledby="hero-heading">
+          <div class="featured-body">
+            <div class="featured-badges">
+              <span class="badge-mint">RUTA DESTACADA</span>
+              <span class="badge-dark">Grafo de prerrequisitos activo</span>
+            </div>
+            <h1 id="hero-heading">Aprende siguiendo el orden exacto de cada dependencia</h1>
+            <p class="featured-desc">
+              Cada ruta modela los cursos como un grafo dirigido acíclico: completa los nodos base y desbloquea
+              automáticamente las especializaciones.
+            </p>
+            <div>
+              <a class="btn btn-mint" href="ruta.html?ruta=desarrollo-web">Continuar ruta Full Stack →</a>
+            </div>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg width="240" height="150" viewBox="0 0 240 150" fill="none">
+              <line x1="46" y1="75" x2="115" y2="38" stroke="#60CC9F" stroke-width="2.5" />
+              <line x1="46" y1="75" x2="115" y2="112" stroke="#679984" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="115" y1="38" x2="192" y2="75" stroke="#45FFB1" stroke-width="2.5" />
+              <rect x="16" y="55" width="60" height="40" rx="10" fill="#45FFB1" />
+              <text x="46" y="79" text-anchor="middle" fill="#081711" font-size="11" font-weight="800">Nivel 0</text>
+              <rect x="85" y="18" width="60" height="40" rx="10" fill="#181C1B" stroke="#45FFB1" stroke-width="2" />
+              <text x="115" y="42" text-anchor="middle" fill="#45FFB1" font-size="11" font-weight="700">Nivel 1</text>
+              <rect x="85" y="92" width="60" height="40" rx="10" fill="#181C1B" stroke="#596660" stroke-width="1.5" />
+              <text x="115" y="116" text-anchor="middle" fill="#9AA6A1" font-size="11" font-weight="700">Nivel 1B</text>
+              <rect x="162" y="55" width="62" height="40" rx="10" fill="#181C1B" stroke="#60CC9F" stroke-width="2" />
+              <text x="193" y="79" text-anchor="middle" fill="#F3F6F5" font-size="11" font-weight="700">Nivel 2</text>
+            </svg>
+          </div>
+        </section>
+
+        <div class="section-row">
+          <h2>Rutas de aprendizaje</h2>
+        </div>
+        <div class="routes-grid" id="routes-grid"></div>
+
+        <section aria-labelledby="catalog-title">
+          <div class="section-row">
+            <h2 id="catalog-title">Catálogo de cursos</h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:0.84rem; color:var(--text-muted);" id="catalog-count">8 cursos</span>
+              <select class="select-compact" id="status-filter" aria-label="Filtrar por estado">
+                <option value="all">Todos los estados</option>
+                <option value="available">Disponibles</option>
+                <option value="completed">Completados</option>
+                <option value="locked">Bloqueados</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pills-bar" id="category-pills" role="group" aria-label="Filtrar por escuela">
+            <button class="filter-pill is-active" type="button" data-cat="all">Todas (8)</button>
+            <button class="filter-pill" type="button" data-cat="Desarrollo e Ingeniería">Desarrollo e Ingeniería
+              (4)</button>
+            <button class="filter-pill" type="button" data-cat="Datos e IA">Datos e IA (2)</button>
+            <button class="filter-pill" type="button" data-cat="Ciberseguridad">Ciberseguridad (2)</button>
+          </div>
+
+          <div class="courses-grid" id="courses-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <a class="bottom-link" href="index.html" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+      </svg>
+      <span>Catálogo</span>
+    </a>
+    <a class="bottom-link" href="ruta.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        aria-hidden="true">
+        <circle cx="6" cy="6" r="3"></circle>
+        <circle cx="18" cy="18" r="3"></circle>
+        <path d="M6 9v3a3 3 0 0 0 3 3h6"></path>
+      </svg>
+      <span>Rutas</span>
+    </a>
+    <a class="bottom-link" href="curso.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Curso</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+
 </html>
