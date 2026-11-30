@@ -112,6 +112,8 @@ erDiagram
     int id PK
     text titulo
     text slug UK
+    text categoria
+    text nivel
     text descripcion
     int duracion_min
     timestamptz creado_en
@@ -139,6 +141,7 @@ erDiagram
     int course_id FK
     timestamptz completado_en
   }
+```
 
 ## 9. Reto técnico distintivo
 
@@ -157,4 +160,4 @@ erDiagram
 - **Riesgo · Visualización en pantallas móviles (375 px):** Un grafo con múltiples ramificaciones horizontales puede generar desplazamiento incómodo en móvil; se mitigará agrupando los cursos por niveles topológicos colapsables con indicadores claros de conexión.
 - **Riesgo · Rendimiento con 10.000 registros:** Calcular el orden topológico y evaluar estados de desbloqueo mediante consultas repetitivas podría ralentizar la respuesta; se mitigará indexando llaves foráneas en PostgreSQL y ejecutando el algoritmo de Kahn en complejidad lineal `O(V + E)` con estructuras de búsqueda en `O(1)`.
 - **Pregunta abierta · Prerrequisitos transversales entre rutas:** Si un estudiante completa un curso base (por ejemplo, *Lógica de Programación*) dentro de la ruta *Desarrollo Frontend*, ¿debe reflejarse automáticamente como aprobado al inscribirse en la ruta *Desarrollo Backend*? *(Propuesta inicial: sí, dado que `COURSE_COMPLETION` se asocia al usuario y al curso).*
-- **Pregunta abierta · Reversión de progreso:** ¿Debe permitirse desmarcar un curso como completado si el estudiante ya aprobó cursos posteriores que dependían de él, o debe exigirse desmarcar primero los nodos dependientes?
+- **Decisión de diseño · Reversión de progreso (`RF-09`):** Solo se permite desmarcar un curso completado si ningún curso dependiente posterior ha sido aprobado aún; de lo contrario, el estudiante debe revertir primero los cursos avanzados.
