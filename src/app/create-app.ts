@@ -1,14 +1,23 @@
-// Arma la aplicación Express: conecta las rutas de cada funcionalidad del producto.
-// Recibe sus dependencias (el pool de la base de datos) en lugar de crearlas: así las
-// pruebas de integración pueden pasar la base de pruebas.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createCompletionRepository } from '../completions/completion.repository.ts';
+import { createCompletionRouter } from '../completions/completion.routes.ts';
+import { createCourseRepository } from '../courses/course.repository.ts';
+import { createCourseRouter } from '../courses/course.routes.ts';
+import { createEnrollmentRepository } from '../enrollments/enrollment.repository.ts';
+import { createEnrollmentRouter } from '../enrollments/enrollment.routes.ts';
+import { createPathRepository } from '../paths/path.repository.ts';
+import { createPathRouter } from '../paths/path.routes.ts';
+import { createPrerequisiteRepository } from '../prerequisites/prerequisite.repository.ts';
+import { createPrerequisiteRouter } from '../prerequisites/prerequisite.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
 import { createTaskRepository } from '../tasks/task.repository.ts';
 import { createTaskRouter } from '../tasks/task.routes.ts';
+import { createUserRepository } from '../users/user.repository.ts';
+import { createUserRouter } from '../users/user.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -36,14 +45,18 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
+  app.use('/api/paths', createPathRouter(createPathRepository(pool)));
+  app.use('/api/courses', createCourseRouter(createCourseRepository(pool)));
+  app.use('/api/prerequisites', createPrerequisiteRouter(createPrerequisiteRepository(pool)));
+  app.use('/api/enrollments', createEnrollmentRouter(createEnrollmentRepository(pool)));
+  app.use('/api/completions', createCompletionRouter(createCompletionRepository(pool)));
+  app.use('/api/users', createUserRouter(createUserRepository(pool)));
   app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
   });
 
-  // En producción el mismo servidor entrega el frontend ya construido (npm run build).
   if (existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get(/^\/(?!api\/).*/, (_req, res) => {
@@ -54,3 +67,4 @@ export function createApp({ pool }: { pool: Pool }) {
   app.use(errorHandler);
   return app;
 }
+
