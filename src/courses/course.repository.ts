@@ -1,12 +1,12 @@
 import type { Pool } from '../shared/db.ts';
-import type { Course, CourseInput } from './course.model.ts';
+import type { Course, CourseFilters, CourseInput, CourseNivel } from './course.model.ts';
 
 type CourseRow = {
   id: number;
   titulo: string;
   slug: string;
   categoria: string;
-  nivel: string;
+  nivel: CourseNivel;
   descripcion: string;
   duracion_min: number;
   creado_en: Date;
@@ -29,9 +29,27 @@ function toCourse(row: CourseRow): Course {
 
 export function createCourseRepository(pool: Pool) {
   return {
-    async list(): Promise<Course[]> {
+    async list(filters: CourseFilters = {}): Promise<Course[]> {
+      const conditions: string[] = [];
+      const params: unknown[] = [];
+
+      if (filters.categoria) {
+        params.push(filters.categoria);
+        conditions.push(`categoria = $${params.length}`);
+      }
+      if (filters.nivel) {
+        params.push(filters.nivel);
+        conditions.push(`nivel = $${params.length}`);
+      }
+      if (filters.q) {
+        params.push(`%${filters.q}%`);
+        conditions.push(`(titulo ILIKE $${params.length} OR descripcion ILIKE $${params.length})`);
+      }
+
+      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
       const { rows } = await pool.query<CourseRow>(
-        `SELECT ${COLUMNS} FROM courses ORDER BY creado_en DESC, id DESC LIMIT 500`,
+        `SELECT ${COLUMNS} FROM courses ${whereClause} ORDER BY creado_en DESC, id DESC LIMIT 500`,
+        params,
       );
       return rows.map(toCourse);
     },
@@ -87,4 +105,3 @@ export function createCourseRepository(pool: Pool) {
 }
 
 export type CourseRepository = ReturnType<typeof createCourseRepository>;
-
