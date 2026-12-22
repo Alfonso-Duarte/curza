@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.ts';
 import { Queue } from '../../src/shared/structures/queue.ts';
+import { HashTable } from '../../src/shared/structures/hash-table.ts';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it('append y prepend agregan al final y al inicio', () => {
@@ -100,8 +101,77 @@ describe('Queue (H3.3)', () => {
 });
 
 describe('HashTable (H3.4)', () => {
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
+  it('set, get y has insertan, actualizan y manejan valores falsy o undefined', () => {
+    const table = new HashTable<number | undefined>();
+    expect(table.size).toBe(0);
+    expect(table.has('curso:1')).toBe(false);
+    expect(table.get('curso:1')).toBeUndefined();
+
+    table.set('curso:1', 0);
+    table.set('curso:2', undefined);
+    expect(table.size).toBe(2);
+    expect(table.has('curso:1')).toBe(true);
+    expect(table.get('curso:1')).toBe(0);
+    expect(table.has('curso:2')).toBe(true);
+    expect(table.get('curso:2')).toBeUndefined();
+
+    // Sobrescribir una clave existente no cambia el tamaño
+    table.set('curso:1', 42);
+    expect(table.size).toBe(2);
+    expect(table.get('curso:1')).toBe(42);
+  });
+
+  it('delete elimina la clave y devuelve si existía', () => {
+    const table = new HashTable<string>();
+    table.set('a', 'uno');
+    table.set('b', 'dos');
+
+    expect(table.delete('inexistente')).toBe(false);
+    expect(table.size).toBe(2);
+
+    expect(table.delete('a')).toBe(true);
+    expect(table.size).toBe(1);
+    expect(table.has('a')).toBe(false);
+    expect(table.get('a')).toBeUndefined();
+    expect(table.get('b')).toBe('dos');
+    expect(table.delete('a')).toBe(false);
+  });
+
+  it('maneja colisiones exactas por encadenamiento', () => {
+    // 'Aa' y 'BB' producen el mismo hash (2112) con hash * 31 + charCode
+    const table = new HashTable<string>();
+    table.set('Aa', 'primero');
+    table.set('BB', 'segundo');
+
+    expect(table.size).toBe(2);
+    expect(table.get('Aa')).toBe('primero');
+    expect(table.get('BB')).toBe('segundo');
+
+    // Borrar una no debe afectar a la otra en la misma cubeta
+    expect(table.delete('Aa')).toBe(true);
+    expect(table.size).toBe(1);
+    expect(table.has('Aa')).toBe(false);
+    expect(table.get('BB')).toBe('segundo');
+  });
+
+  it('hace rehash y mantiene búsqueda rápida con 10.000 registros', () => {
+    const total = 10_000;
+    const table = new HashTable<number>();
+    for (let i = 0; i < total; i++) {
+      table.set(`curso:${i}`, i);
+    }
+    expect(table.size).toBe(total);
+
+    let ok = true;
+    const start = performance.now();
+    for (let i = 0; i < total; i++) {
+      if (table.get(`curso:${i}`) !== i) {
+        ok = false;
+      }
+    }
+    const elapsed = performance.now() - start;
+
+    expect(ok).toBe(true);
+    expect(elapsed).toBeLessThan(200);
+  });
 });
