@@ -18,6 +18,7 @@ import { createTaskRepository } from '../tasks/task.repository.ts';
 import { createTaskRouter } from '../tasks/task.routes.ts';
 import { createUserRepository } from '../users/user.repository.ts';
 import { createUserRouter } from '../users/user.routes.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -30,7 +31,21 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   res.status(500).json({ error: 'Error interno del servidor' });
 };
 
-export function createApp({ pool }: { pool: Pool }) {
+function methodToAction(method: string): string | undefined {
+  switch (method) {
+    case 'POST':
+      return 'create';
+    case 'PUT':
+    case 'PATCH':
+      return 'update';
+    case 'DELETE':
+      return 'delete';
+    default:
+      return undefined;
+  }
+}
+
+export function createApp({ pool, operationLog }: { pool: Pool; operationLog?: OperationLog }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
@@ -44,6 +59,25 @@ export function createApp({ pool }: { pool: Pool }) {
     await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   });
+
+if (operationLog) {
+  app.use('/api', (req, res, next) => {
+    const action = methodToAction(req.method);
+    if (action) {
+      const [entity, rawId] = req.path.split('/').filter(Boolean);
+      const parsedId = rawId && /^\d+$/.test(rawId) ? Number(rawId) : undefined;
+      res.on('finish', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300 && entity) {
+          const entry = parsedId === undefined ? { action, entity } : { action, entity, id: parsedId };
+          void operationLog.write(entry).catch((error) => {
+            logger.error('No se pudo escribir en el log de operaciones', error);
+          });
+        }
+      });
+    }
+    next();
+  });
+}
 
   app.use('/api/paths', createPathRouter(createPathRepository(pool)));
   app.use('/api/courses', createCourseRouter(createCourseRepository(pool)));
