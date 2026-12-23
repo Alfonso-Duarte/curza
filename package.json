@@ -1,7 +1,7 @@
 {
   "name": "curza",
-  "version": "0.1.0",
-  "description": "Proyecto de Lenguaje de Programación · cambia este texto por la descripción de tu producto",
+  "version": "0.3.0",
+  "description": "Curza · plataforma de cursos y rutas de aprendizaje (proyecto de Lenguaje de Programación)",
   "private": true,
   "type": "module",
   "engines": {
