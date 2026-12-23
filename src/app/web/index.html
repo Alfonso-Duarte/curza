@@ -3,17 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta name="description" content="Curza · plataforma de cursos y rutas de aprendizaje" />
+    <title>Curza</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <h1>Curza</h1>
+      <p>Cursos, rutas de aprendizaje y seguimiento de tareas.</p>
     </header>
 
     <main>
+      <section id="curza-courses" aria-labelledby="courses-title">
+        <div class="section-head">
+          <h2 id="courses-title">Cursos <span id="course-count" class="count"></span></h2>
+          <div class="toolbar">
+            <a class="button secondary" href="/api/courses/export.csv" download="cursos.csv">
+              Exportar CSV
+            </a>
+            <input id="course-csv-file" type="file" accept=".csv,text/csv" aria-label="Archivo CSV de cursos" />
+            <button id="course-import-btn" type="button">Importar CSV</button>
+          </div>
+        </div>
+
+        <form id="course-form" class="course-form" novalidate>
+          <div>
+            <label for="course-name">Nombre del curso</label>
+            <input id="course-name" name="titulo" type="text" maxlength="150" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="course-slug">Slug</label>
+            <input id="course-slug" name="slug" type="text" maxlength="150" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="course-category">Categoría</label>
+            <input id="course-category" name="categoria" type="text" maxlength="100" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="course-level">Nivel</label>
+            <select id="course-level" name="nivel">
+              <option value="Básico">Básico</option>
+              <option value="Intermedio">Intermedio</option>
+              <option value="Avanzado">Avanzado</option>
+            </select>
+          </div>
+          <div>
+            <label for="course-duration">Duración (min)</label>
+            <input id="course-duration" name="duracionMin" type="number" min="1" step="1" required />
+          </div>
+          <div class="full-row">
+            <label for="course-description">Descripción</label>
+            <input id="course-description" name="descripcion" type="text" maxlength="1000" required autocomplete="off" />
+          </div>
+          <div class="full-row">
+            <button type="submit">Crear curso</button>
+          </div>
+        </form>
+
+        <p id="course-status" class="status" role="status" aria-live="polite"></p>
+        <ul id="course-list" class="course-list"></ul>
+        <p id="course-empty" class="muted" hidden>Todavía no hay cursos registrados.</p>
+      </section>
+
       <section aria-labelledby="new-task-title">
         <h2 id="new-task-title">Nueva tarea</h2>
         <form id="task-form" novalidate>
@@ -22,6 +73,7 @@
             <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
             <button type="submit">Agregar</button>
           </div>
+          <p class="muted hint">Atajos: Ctrl+Z para deshacer, Ctrl+Y para rehacer.</p>
           <p id="form-error" class="error" role="alert"></p>
         </form>
       </section>
@@ -34,7 +86,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <p>Curza · Lenguaje de Programación · 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>
